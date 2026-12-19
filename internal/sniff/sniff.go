@@ -15,6 +15,7 @@ const (
 	HTTP      Protocol = "HTTP"
 	HTTPS     Protocol = "HTTPS"
 	TLS       Protocol = "TLS"
+	MMTLS     Protocol = "MMTLS"
 	WebSocket Protocol = "WebSocket"
 	SSH       Protocol = "SSH"
 )
@@ -22,6 +23,9 @@ const (
 var ErrPeekTimeout = errors.New("peek timeout")
 
 func SniffProtocol(reader *bufio.Reader) (Protocol, error) {
+	if isMMTLS, _ := SniffMMTLS(reader); isMMTLS {
+		return MMTLS, nil
+	}
 	if isTLS, _ := SniffTLS(reader); isTLS {
 		return TLS, nil
 	}
