@@ -8,199 +8,196 @@
 
 <img align="right" src="https://sunbk201.oss-cn-beijing.aliyuncs.com/img/ua3f-210.png" alt="UA3F" width="300">
 
-[English](README_EN.md) | 简体中文
+English | [简体中文](README_ZH.md)
 
-UA3F 是一个 HTTP(S) 重写代理，作为一个 HTTP、SOCKS5、TPROXY、REDIRECT、NFQUEUE 服务对 HTTP(S) 流量 (例如 User-Agent) 进行高效透明重写。
+UA3F is an HTTP(S) rewriting proxy that transparently rewrites HTTP(S) (e.g., User-Agent) as an HTTP, SOCKS5, TPROXY, REDIRECT, or NFQUEUE server.
 
-- 支持 HTTP(S) 请求与响应的 Header、Body 双向重写
-- 支持 HTTP(S) URL 重定向：302、307、Header
-- 支持 HTTPS MitM 流量解密重写
-- 应用层服务模式：HTTP、SOCKS5
-- 传输层服务模式：TPROXY、REDIRECT
-- 网络层服务模式：NFQUEUE(<a href="https://github.com/Zxilly/UA2F">UA2F</a>)
-- 高度灵活的重写规则系统，支持多种规则类型与重写策略
-- 实时统计面板，支持流量修改监控与分析
-- 支持 opkg 安装、编译安装、Docker 部署多种方式
-- 兼容 Clash Fake-IP & Redir-Host 多种模式伴生运行
-- 支持 L3 重写：TTL、IPID、TCP 时间戳、TCP 初始窗口
-- 支持 [Desync](https://ua3f.sunbk201.site/zh/desync/overview) 分片乱序发射与混淆，用于深度包检测（DPI）
-- 支持 eBPF 流量卸载，加速转发性能
+- Supports bidirectional rewriting of HTTP(S) Headers and Body
+- Supports HTTP(S) URL redirection: 302, 307, Header
+- Supports HTTPS MitM traffic decryption and rewriting
+- Multiple server modes: HTTP, SOCKS5, TPROXY, REDIRECT, NFQUEUE([UA2F](https://github.com/Zxilly/UA2F))
+- Highly flexible rewriting rule system with multiple rule types and rewriting strategies
+- Real-time statistics dashboard with traffic modification monitoring and analysis
+- Multiple deployment options: opkg installation, compilation, and Docker deployment
+- Compatible with Clash Fake-IP & Redir-Host modes for coexistence
+- Supports L3 rewriting: TTL, IPID, TCP Timestamp, TCP Window
+- Supports [Desync](https://ua3f.sunbk201.site/desync/overview) fragment reordering and obfuscation to evade Deep Packet Inspection (DPI)
+- Supports eBPF offloading for accelerated forwarding performance
 
-## 安装
+## Installation
 
-UA3F 支持多种安装方式：
+Multiple installation methods are available:
 
-- 二进制文件与安装包
+- Binary Files and Packages
 
-  [Release](https://github.com/SunBK201/UA3F/releases) 页面已经提供常见架构的二进制文件与 opkg/apk 安装包，直接下载对应平台的安装包手动安装即可。
+  Pre-compiled binaries and opkg/apk packages for common architectures are available on the [Release](https://github.com/SunBK201/UA3F/releases) page. Download the appropriate package for your platform and install it directly.
 
-- Docker 部署：
+- Docker Deployment:
 
-  作为 SOCKS5 代理运行：
+  Run as a SOCKS5 proxy:
 
   ```sh
   docker run -p 1080:1080 sunbk201/ua3f -f FFF
   ```
 
-- 源码编译：
+- Source Compilation:
 
-  编译构建 UA3F 二进制文件：
+  Build UA3F binary:
 
   ```sh
   git clone https://github.com/SunBK201/UA3F.git && cd UA3F
   go build -o ua3f main.go
   ```
 
-  OpenWrt 编译安装：
+  OpenWrt Compilation:
 
   ```sh
   git clone https://github.com/openwrt/openwrt.git && cd openwrt
   git checkout openwrt-24.10
   ./scripts/feeds update -a && ./scripts/feeds install -a
   git clone https://github.com/SunBK201/UA3F.git package/UA3F
-  make menuconfig # 勾选 Network->Web Servers/Proxies->ua3f
+  make menuconfig # Select Network->Web Servers/Proxies->ua3f
   make download -j$(nproc) V=s
   make -j$(nproc) || make -j1 || make -j1 V=sc
-  # make package/UA3F/openwrt/compile -j1 V=sc # 单独编译 UA3F 安装包
+  # make package/UA3F/openwrt/compile -j1 V=sc # Compile single UA3F package
   ```
 
-## 使用
+## Usage
 
-详细文档见 [UA3F](https://ua3f.sunbk201.site)
+Detailed documentation is available at [UA3F](https://ua3f.sunbk201.site)
 
-### 命令行使用
+### Command Line Usage
 
-使用默认配置启动 UA3F：
+Start UA3F with default configuration:
 
 ```sh
 ua3f
 ```
 
-指定配置文件启动：
+Start with a specified configuration file:
 
 ```sh
 ua3f -c /path/to/config.yaml
 ```
 
-生成模板配置文件：
+Generate a template configuration file:
 
 ```sh
 ua3f -g
 ```
 
-详细命令行参数配置说明见 [配置说明](https://ua3f.sunbk201.site/zh/guide/configuration)，配置文件示例见 [配置示例](https://ua3f.sunbk201.site/zh/guide/config-examples)
+See [Configuration](https://ua3f.sunbk201.site/guide/configuration) for command-line options and [Configuration Examples](https://ua3f.sunbk201.site/guide/config-examples) for sample configurations.
 
-### OpenWrt LuCI Web 页面
+### OpenWrt LuCI Web Interface
 
-UA3F 支持 OpenWrt LuCI Web 页面，可以打开 Services -> UA3F 进行相关配置。
+In OpenWrt LuCI, open **Services → UA3F** to configure the proxy.
 
-快速使用教程详见：[猴子也能看懂的 UA3F 使用教程](https://sunbk201public.notion.site/UA3F-2a21f32cbb4b80669e04ec1f053d0333)
+See the [UA3F quick start guide (in Chinese)](https://sunbk201public.notion.site/UA3F-2a21f32cbb4b80669e04ec1f053d0333).
 
 <details>
-<summary>OpenWrt 手动命令行启动</summary>
+<summary>Start UA3F manually on OpenWrt</summary>
 
 ```sh
 opkg install sudo
 sudo -u nobody /usr/bin/ua3f
 ```
 
-shellclash/shellcrash 用户建议使用以下命令启动:
+For shellclash/shellcrash users, use the following command:
 
 ```sh
 sudo -u shellclash /usr/bin/ua3f
-# 如果上面命令报错执行下面该命令
+# If the above command fails, use this one
 sudo -u shellcrash /usr/bin/ua3f
 ```
 
-相关命令行启动参数:
+**Common command-line options**
 
-- `-c <config path>`: 自定义配置文件路径
-- `-g`: 在当前目录生成模板配置文件 config.yaml
-- `-m <mode>`: 服务模式，支持 HTTP、SOCKS5、TPROXY、REDIRECT，默认 SOCKS5
-- `-b <bind addr>`: 自定义绑定监听地址，默认 127.0.0.1
-- `-p <port>`: 端口号，默认 1080
-- `-l <log level>`: 日志等级，默认 info，可选：debug，默认日志位置：`/var/log/ua3f.log`
-- `-x`: 重写策略，支持 GLOBAL、DIRECT、RULE，默认 GLOBAL
-- `-f <UA>`: 自定义 UA，默认 FFF
-- `-r <regex>`: 自定义正则匹配 User-Agent, 默认为空, 表示所有 User-Agent 都会被重写
-- `-s`: 部分替换，仅替换正则匹配到的部分
-- `-z`: 重写规则，json string 格式，仅在 RULE 重写策略模式下生效
+- `-c <path>` loads the specified configuration file.
+- `-g` generates a template `config.yaml` in the current directory.
+- `-m <mode>` selects the server mode (HTTP, SOCKS5, TPROXY, REDIRECT, or NFQUEUE). The default is SOCKS5.
+- `-b <address>` sets the bind address (default `127.0.0.1`).
+- `-p <port>` sets the listening port (default `1080`).
+- `-l <level>` sets the log level to `debug`, `info` (default), `warn`, or `error`. On Linux, UA3F writes to `/var/log/ua3f/ua3f.log` when the directory is writable.
+- `-x <mode>` selects the rewrite mode (GLOBAL, DIRECT, or RULE). The default is GLOBAL.
+- `-f <UA>` sets the replacement User-Agent (default `FFF`).
+- `-r <regex>` limits rewriting to matching User-Agent values. By default, all values match.
+- `-s` replaces only the part of the User-Agent matched by the regular expression.
 
 </details>
 
 ### API Server
 
-UA3F 内置 API Server 控制器，提供 UA3F 运行状态、配置规则等信息查询与控制接口，可以通过 `--api-server` 参数启用：
+UA3F includes a built-in API Server controller that provides query and control interfaces for UA3F runtime status, configuration rules, and more. Enable it with the `--api-server` parameter:
 
 ```sh
 ua3f --api-server <addr:port>
 ```
 
-API 文档见 [UA3F API 文档](https://ua3f.sunbk201.site/zh/api/)
+See the [UA3F API reference](https://ua3f.sunbk201.site/api/).
 
-### 服务模式说明
+### Server Mode Description
 
-UA3F 支持 5 种不同的服务模式，各模式的特点和使用场景如下：
+UA3F supports 5 different server modes, each with unique characteristics:
 
-| 服务模式     | 工作原理           | 是否依赖 Clash 等 | 兼容性 | 能否与 Clash 等伴生运行 |
-| ------------ | ------------------ | ----------------- | ------ | ----------------------- |
-| **HTTP**     | HTTP 代理          | 是                | 高     | 能                      |
-| **SOCKS5**   | SOCKS5 代理        | 是                | 高     | 能                      |
-| **TPROXY**   | netfilter TPROXY   | 否                | 中     | 能                      |
-| **REDIRECT** | netfilter REDIRECT | 否                | 中     | 能                      |
-| **NFQUEUE**  | netfilter NFQUEUE  | 否                | 低     | 能                      |
+| Server Mode  | Working Principle  | Clash Dependency | Compatibility | Coexist with Clash |
+| ------------ | ------------------ | ---------------- | ------------- | ------------------ |
+| **HTTP**     | HTTP Proxy         | Yes              | High          | Yes                |
+| **SOCKS5**   | SOCKS5 Proxy       | Yes              | High          | Yes                |
+| **TPROXY**   | netfilter TPROXY   | No               | Medium        | Yes                |
+| **REDIRECT** | netfilter REDIRECT | No               | Medium        | Yes                |
+| **NFQUEUE**  | netfilter NFQUEUE  | No               | Low           | Yes                |
 
-### 重写策略说明
+### Rewrite Strategy Description
 
-UA3F 支持 3 种不同的重写策略：
+UA3F supports 3 different rewrite strategies:
 
-| 重写策略   | 重写行为             | 重写 Header | 适用服务模式                       |
-| ---------- | -------------------- | ----------- | ---------------------------------- |
-| **GLOBAL** | 所有请求均进行重写   | User-Agent  | 适用于所有服务模式                 |
-| **DIRECT** | 不进行重写，纯转发   | 无          | 适用于所有服务模式                 |
-| **RULE**   | 根据重写规则进行重写 | 自定义      | 适用于 HTTP/SOCKS5/TPROXY/REDIRECT |
+| Rewrite Strategy | Rewrite Behavior                 | Rewrite Headers | Applicable Modes            |
+| ---------------- | -------------------------------- | --------------- | --------------------------- |
+| **GLOBAL**       | Rewrite all requests             | User-Agent      | All server modes            |
+| **DIRECT**       | No rewriting, pure forwarding    | None            | All server modes            |
+| **RULE**         | Rewrite based on rewriting rules | Customizable    | HTTP/SOCKS5/TPROXY/REDIRECT |
 
-规则类型：
+Rule Types:
 
-| 规则类型       | 说明                           |
-| -------------- | ------------------------------ |
-| DOMAIN         | 根据域名进行匹配               |
-| DOMAIN-SUFFIX  | 根据域名后缀进行匹配           |
-| DOMAIN-KEYWORD | 根据域名关键字进行匹配         |
-| DOMAIN-SET     | 根据域名集合进行匹配           |
-| IP-CIDR        | 根据 IP 地址段进行匹配         |
-| SRC-IP         | 根据源 IP 地址进行匹配         |
-| DST-PORT       | 根据目标端口进行匹配           |
-| HEADER-KEYWORD | 根据请求 Header 关键字进行匹配 |
-| HEADER-REGEX   | 根据请求 Header 进行正则匹配   |
-| URL-REGEX      | 根据请求 URL 进行正则匹配      |
+| Rule Type      | Description                                       |
+| -------------- | ------------------------------------------------- |
+| DOMAIN         | Match based on domain name                        |
+| DOMAIN-SUFFIX  | Match based on domain suffix                      |
+| DOMAIN-KEYWORD | Match based on domain keyword                     |
+| DOMAIN-SET     | Match based on a set of domain names              |
+| IP-CIDR        | Match based on IP address range                   |
+| SRC-IP         | Match based on source IP address                  |
+| DEST-PORT      | Match based on destination port                   |
+| HEADER-KEYWORD | Match based on request header keyword             |
+| HEADER-REGEX   | Match using regular expression on request headers |
+| URL-REGEX      | Match using regular expression on request URL     |
 
-重写动作：
+Rewrite Actions:
 
-| 动作类型      | 说明                           |
-| ------------- | ------------------------------ |
-| DIRECT        | 直接放行，不进行重写           |
-| DELETE        | 删除指定 Header                |
-| ADD           | 添加指定 Header 为指定内容     |
-| REPLACE       | 替换指定 Header 为指定内容     |
-| REPLACE-REGEX | 将匹配正则的部分替换为指定内容 |
-| REJECT        | 拒绝该请求                     |
-| DROP          | 丢弃该请求                     |
+| Action Type   | Description                                                   |
+| ------------- | ------------------------------------------------------------- |
+| DIRECT        | Allow directly without rewriting                              |
+| DELETE        | Delete the specified header                                   |
+| ADD           | Add the specified header with the given content               |
+| REPLACE       | Replace the specified header with the given content           |
+| REPLACE-REGEX | Replace the part of the specified header that matches a regex |
+| REJECT        | Reject the request                                            |
+| DROP          | Drop the request                                              |
 
-URL 重定向动作：
-| 动作类型        | 说明                                     |
-| --------------- | ---------------------------------------- |
-| REDIRECT-302    | 返回 302 重定向响应                      |
-| REDIRECT-307    | 返回 307 重定向响应                      |
-| REDIRECT-HEADER | 修改请求 Header 进行重定向，客户端无感知 |
+URL Redirection Actions:
+| Action Type     | Description                                                  |
+| --------------- | ------------------------------------------------------------ |
+| REDIRECT-302    | Return a 302 redirect response                               |
+| REDIRECT-307    | Return a 307 redirect response                               |
+| REDIRECT-HEADER | Modify request Header for redirection, transparent to client |
 
-## Desync 说明
+## Desync
 
-详见 [Desync 介绍](https://ua3f.sunbk201.site/zh/desync/overview)
+See [Desync Overview](https://ua3f.sunbk201.site/en/desync/overview)
 
-## Clash 配置建议
+## Clash Configuration
 
-见 [与其他代理配合](https://ua3f.sunbk201.site/zh/guide/proxy-integration)
+See [Proxy Integration](https://ua3f.sunbk201.site/en/guide/proxy-integration)
 
 ## Credits
 
