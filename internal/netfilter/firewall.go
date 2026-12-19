@@ -138,6 +138,7 @@ func (f *Firewall) AddTproxyRoute(fwmark, routeTable string) error {
 	sysctlCmds := [][]string{
 		{"-w", "net.bridge.bridge-nf-call-iptables=0"},
 		{"-w", "net.bridge.bridge-nf-call-ip6tables=0"},
+		{"-w", "net.ipv4.conf.all.src_valid_mark=0"},
 	}
 	for _, args := range sysctlCmds {
 		cmd := exec.Command("sysctl", args...)
